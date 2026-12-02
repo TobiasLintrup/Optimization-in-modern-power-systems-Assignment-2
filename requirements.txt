@@ -1,0 +1,5 @@
+# Python dependencies for the Q2 models.
+
+gurobipy>=11.0
+numpy>=1.26
+pandas>=2.1
