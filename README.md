@@ -317,7 +317,7 @@ the code, follow this README, and reproduce every number and figure of the repor
 ```
 runq1.py                     runs the Q1 base case, settlement, and contract sensitivity study
 runq2.py                     runs the Q2 base case and contract sensitivity study
-runq3.py                     Q3 entry point for the Q3 teammate
+Question 3/                  runs the Q3 pricing studies and generates the holdout figure
 src/member_models.py         member decisions, physical constraints, and KKT conditions
 src/community_models.py      R, I, and C models used as Q2 benchmarks
 src/pricing_models.py        Q2 prices, budget balance, individual rationality, and checks
@@ -326,14 +326,14 @@ src/data_loader.py           reads the community and contract input files
 src/scenario_generation.py   retained scenario-generation utility
 ```
 
-The code uses Gurobi and writes CSV tables. Q3 is a placeholder for the Q3 teammate.
+The code uses Gurobi and writes CSV tables. See the [Question 3 README](Question%203/README.md) for the Q3 commands and recorded scenarios.
 
 ### 6.2 Reproduce the results
 
 ```bash
 python runq1.py                # run Q1 models, settlement, and sensitivity
 python runq2.py                # run Q2 base case and contract sensitivity
-python runq3.py                # add and run the Q3 analysis here
+python "Question 3/q3_expected.py" --quick --reference best  # validate Q3 and check the deterministic limit
 ```
 Q1 writes its base and sensitivity CSV files under `results/q1_base_d1/` and `results/q1_sweep_d1/`.
 Q2 writes its base and sensitivity CSV files under `results/q2_base_d1/` and `results/q2_sweep_d1/`.
