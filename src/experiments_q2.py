@@ -175,6 +175,8 @@ def sweep(
     out: Path,
     fs=(1.1, 1.2, 1.3, 1.5, 1.75, 2.0),
     betas=(0.25, 0.5, 0.75, 1.0),
+    full_milp: bool = False,
+    time_limit: float = 600,
 ) -> pd.DataFrame:
     out.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -200,22 +202,29 @@ def sweep(
             }
 
             for label, options in tests:
-                model, _ = solve_variant(
-                    test_case, options, reference_costs, community.dispatch()
+                model, info = solve_variant(
+                    test_case, options, reference_costs, community.dispatch(),
+                    full_milp=full_milp, time_limit=time_limit,
                 )
                 row[f"{label}_feasible"] = model is not None
+                row[f"{label}_method"] = info["method"]
+                row[f"{label}_milp_status"] = info.get("full_milp_status", "")
                 row[f"{label}_efficiency_cost"] = (
-                    model.obj - community.obj if model is not None else np.nan
+                    model.ev(model.grid["community_cost"]) - community.obj
+                    if model is not None else np.nan
                 )
 
-            # Soft IR finds the smallest violation at this dispatch.
+            # Soft IR finds the smallest violation (at C's dispatch, or freely with full_milp).
             for benchmark in ("I", "R"):
-                model, _ = solve_variant(
+                model, info = solve_variant(
                     test_case,
                     {"bb": "eq", "ir": benchmark, "ir_soft": True},
                     reference_costs,
                     community.dispatch(),
+                    full_milp=full_milp, time_limit=time_limit,
                 )
+                row[f"softIR_{benchmark}_method"] = info["method"]
+                row[f"softIR_{benchmark}_milp_status"] = info.get("full_milp_status", "")
                 if model is None:
                     row[f"min_IR_violation_{benchmark}"] = np.nan
                     row[f"n_blocking_{benchmark}"] = np.nan
@@ -226,6 +235,9 @@ def sweep(
                 row[f"min_IR_violation_{benchmark}"] = float(members["IR_slack"].sum())
                 row[f"n_blocking_{benchmark}"] = int(blocking.sum())
                 row[f"blocking_{benchmark}"] = ", ".join(members.index[blocking])
+                row[f"softIR_{benchmark}_efficiency_cost"] = (
+                    model.ev(model.grid["community_cost"]) - community.obj
+                )
 
             rows.append(row)
             print(
