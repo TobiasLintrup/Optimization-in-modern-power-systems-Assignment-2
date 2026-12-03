@@ -317,7 +317,7 @@ the code, follow this README, and reproduce every number and figure of the repor
 ```
 runq1.py                     runs the Q1 base case, settlement, and contract sensitivity study
 runq2.py                     runs the Q2 base case and contract sensitivity study
-Question 3/                  runs the Q3 pricing studies and generates the holdout figure
+runq3.py                     runs the Q3 pricing studies and generates the holdout figure
 src/member_models.py         member decisions, physical constraints, and KKT conditions
 src/community_models.py      R, I, and C models used as Q2 benchmarks
 src/pricing_models.py        Q2 prices, budget balance, individual rationality, and checks
@@ -326,17 +326,45 @@ src/data_loader.py           reads the community and contract input files
 src/scenario_generation.py   retained scenario-generation utility
 ```
 
-The code uses Gurobi and writes CSV tables. See the [Question 3 README](Question%203/README.md) for the Q3 commands and recorded scenarios.
+The code uses Gurobi and writes CSV tables.
 
 ### 6.2 Reproduce the results
 
 ```bash
 python runq1.py                # run Q1 models, settlement, and sensitivity
 python runq2.py                # run Q2 base case and contract sensitivity
-python "Question 3/q3_expected.py" --quick --reference best  # validate Q3 and check the deterministic limit
 ```
 Q1 writes its base and sensitivity CSV files under `results/q1_base_d1/` and `results/q1_sweep_d1/`.
 Q2 writes its base and sensitivity CSV files under `results/q2_base_d1/` and `results/q2_sweep_d1/`.
+
+#### Question 3
+
+Q3 uses the shared `data/` inputs and the member, community and pricing models in `src/`. Install the repository dependencies and use a Gurobi license that covers the 16-member models. Validation used Python 3.13 and Gurobi 13.0.1.
+
+```powershell
+python -B .\runq3.py --quick
+python -B .\runq3.py
+```
+
+The quick run checks the C, Q2 and single-scenario Q3 formulations on the 16-member d1 base case, then fits and replays the three stochastic variants on two members, two training draws and three holdout draws. The deterministic check fixes the prices to C's dual vector and disables settlement for this comparison. The full run includes these five experiments and generates the comparison figure.
+
+| Study | Command | Full settings |
+| --- | --- | --- |
+| Expected cost and deterministic DP | `python runq3.py --experiment expected` | Nested training sizes 1, 5 and 10, with DP fitted at mean profile exponents |
+| CVaR sensitivity | `python runq3.py --experiment cvar` | 10 training draws, 95% CVaR weights 0, 0.25 and 1 |
+| Daily cap reliability | `python runq3.py --experiment chance` | 10 training draws, targets 10%, 20% and 30%, with a schedule-guide sensitivity |
+| Strict expected settlement | `python runq3.py --experiment strict-best` | 5 training draws, outside option is the cheaper of R and I for each member and day |
+| Strict expected settlement against I | `python runq3.py --experiment strict-i` | 5 training draws, outside option I |
+
+The three soft studies penalize expected budget and participation violations at 10 DKK per DKK. The strict studies require zero expected manager surplus and nonpositive expected cost gaps for every member. Each model posts one 24-hour price vector before the draws, then uses scenario-specific member decisions, metering and payment expressions from the Q2 KKT conditions. CVaR adds a threshold and one tail excess per scenario. The chance constraint uses one binary per scenario to limit days with any hour over the cap. The shared MILP grows as O(24 N m) for N scenarios and m members. The CVaR extension adds N + 1 variables and N rows. The chance extension adds N binaries and 24N + 1 rows.
+
+The official generator reads `preference_uncertainty_params.json` and uses seeds 467501 and 467502. The recorded ten training and 100 common holdout draws, their indices and the study settings are in [q3_scenarios.json](data/q3_scenarios.json). Full runs check that the generator reproduces the recorded draws. The profile exponents change each member's daily minimum and hourly bounds. The disutility slopes stay fixed.
+
+**Q2 can be run separately.** Q3 uses compatible budget-balanced prices from `results/q2_base_d1/prices.csv` when available. To point Q3 at an existing result in another folder, use `python runq3.py --q2-prices 'path\to\prices.csv'`. Q3 checks the saved vector against the current C dispatch and independent member responses. Without compatible prices, Q3 runs one bounded Q2 price test internally. The Q2 base and sensitivity sweeps are optional for Q3.
+
+Results go under `results/q3_d1/quick/` or `results/q3_d1/full/`. Each study saves `scenarios.json` with settings, seeds, draws and completion status, `summary.csv` with costs, breaches, residuals and solver diagnostics, `prices.csv` with the available prices, and `scenario_results.csv` with fitted, independently replayed training, and holdout outcomes. The chance study also records available guides in `tie_schedules.csv`. Use `python runq3.py --experiment plot` to regenerate `q3_holdout.pdf` from the completed soft studies. Add `--quick` to plot the validation results.
+
+The full studies use an 18-second limit per main pricing solve. Model building, warm starts and independent replays take additional time. Check the incumbent and gap in `summary.csv` before comparing optima. A time limit without an incumbent leaves feasibility unresolved. The fitted chance rate applies to the training dispatch, and the independent replays measure the realized breach rate.
 
 ### 6.3 Solver notes
 

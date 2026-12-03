@@ -1,4 +1,4 @@
-# Conda environment for Q2. Create and activate with:
+# Conda environment for the assignment. Create and activate with:
 #   conda env create -f environment.yaml
 #   conda activate 46750-a2
 # A Gurobi licence is needed on top of the package - see README.md.
@@ -12,3 +12,4 @@ dependencies:
   - gurobi::gurobi>=11.0
   - numpy>=1.26
   - pandas>=2.1
+  - matplotlib>=3.8

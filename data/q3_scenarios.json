@@ -1,23 +1,4 @@
 {
-  "options": {
-    "day": "d1",
-    "counts": [
-      10
-    ],
-    "test_count": 100,
-    "reference": "best",
-    "soft": true,
-    "time_limit": 18.0,
-    "mip_gap": 0.001,
-    "threads": 2,
-    "confidence": 0.95,
-    "epsilons": [
-      0.1,
-      0.2,
-      0.3
-    ],
-    "tie_guide": true
-  },
   "training_seed": 467501,
   "test_seed": 467502,
   "training": [
@@ -8823,5 +8804,85 @@
         }
       }
     }
-  ]
+  ],
+  "experiments": {
+    "chance_soft_best": {
+      "day": "d1",
+      "counts": [
+        10
+      ],
+      "test_count": 100,
+      "reference": "best",
+      "soft": true,
+      "time_limit": 18.0,
+      "mip_gap": 0.001,
+      "threads": 2,
+      "confidence": 0.95,
+      "epsilons": [
+        0.1,
+        0.2,
+        0.3
+      ],
+      "tie_guide": true
+    },
+    "cvar_soft_best": {
+      "day": "d1",
+      "counts": [
+        10
+      ],
+      "test_count": 100,
+      "reference": "best",
+      "soft": true,
+      "time_limit": 18.0,
+      "mip_gap": 0.001,
+      "threads": 2,
+      "confidence": 0.95,
+      "risk_weights": [
+        0.0,
+        0.25,
+        1.0
+      ]
+    },
+    "expected_soft_best": {
+      "day": "d1",
+      "counts": [
+        1,
+        5,
+        10
+      ],
+      "test_count": 100,
+      "reference": "best",
+      "soft": true,
+      "time_limit": 18.0,
+      "mip_gap": 0.001,
+      "threads": 2,
+      "confidence": 0.95
+    },
+    "expected_strict_best": {
+      "day": "d1",
+      "counts": [
+        5
+      ],
+      "test_count": 100,
+      "reference": "best",
+      "soft": false,
+      "time_limit": 18.0,
+      "mip_gap": 0.001,
+      "threads": 2,
+      "confidence": 0.95
+    },
+    "expected_strict_i": {
+      "day": "d1",
+      "counts": [
+        5
+      ],
+      "test_count": 100,
+      "reference": "I",
+      "soft": false,
+      "time_limit": 18.0,
+      "mip_gap": 0.001,
+      "threads": 2,
+      "confidence": 0.95
+    }
+  }
 }

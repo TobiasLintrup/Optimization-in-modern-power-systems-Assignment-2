@@ -1,8 +1,6 @@
 """Plot holdout community costs and daily cap breaches from a completed Q3 study."""
 
-import argparse
 import json
-from pathlib import Path
 
 import matplotlib
 
@@ -12,14 +10,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from q3_expected import result_path
-
-
-def read_study(relative, quick):
-    directory = result_path(relative)
+def read_study(directory, quick):
     metadata = json.loads((directory / "scenarios.json").read_text(encoding="utf-8"))
     if not metadata["complete"] or metadata["options"]["quick"] != quick:
-        raise ValueError(f"Expected a completed study at {relative}")
+        raise ValueError(f"Expected a completed study at {directory}")
     return (
         metadata,
         pd.read_csv(directory / "summary.csv"),
@@ -27,16 +21,11 @@ def read_study(relative, quick):
     )
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--quick", action="store_true", help="Plot the reduced validation runs.")
-    args = parser.parse_args()
-    folder = Path("quick" if args.quick else "full")
-    suffix = "" if args.quick else "_best"
+def plot_comparison(folder, quick):
+    """Compare policies on the common holdout and plot the chance targets."""
     expected, cvar, chance = [
-        read_study(folder / directory, args.quick)
-        for directory in (f"expected_soft{suffix}", f"cvar_soft{suffix}",
-                          "chance_soft_guide" if args.quick else "chance_soft_best")
+        read_study(folder / directory, quick)
+        for directory in ("expected_soft_best", "cvar_soft_best", "chance_soft_best")
     ]
     baseline = expected[0]
     keys = ("input_sha256", "members", "cap_kW", "training_seed", "training", "test_seed", "test")
@@ -66,7 +55,7 @@ def main():
                        "#287861", "--"))
     plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
     figure, (cost_axis, chance_axis) = plt.subplots(1, 2, figsize=(8.6, 4.3), layout="constrained")
-    if args.quick:
+    if quick:
         figure.suptitle("Quick validation - 2 members and 3 holdout days")
     count = len(baseline["test"])
     for rows, policy, label, color, style in curves:
@@ -106,11 +95,9 @@ def main():
         axis.grid(axis="y", color="#dedede", linewidth=0.6)
         axis.set_axisbelow(True)
 
-    output = result_path(folder / "q3_holdout.pdf")
+    output = folder / "q3_holdout.pdf"
+    if output.is_symlink():
+        raise ValueError(f"Use a regular result file at {output}.")
     figure.savefig(output, metadata={"Title": "Question 3 holdout costs and daily cap breaches"})
     plt.close(figure)
     print(f"Figure saved to {output}")
-
-
-if __name__ == "__main__":
-    main()
