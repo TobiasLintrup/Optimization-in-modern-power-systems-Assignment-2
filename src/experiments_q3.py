@@ -91,7 +91,7 @@ def read_q2_prices(path):
 
 
 def q2_budget_handoff(base, outside, limit, threads, prices_file):
-    """Reuse a compatible Q2 price vector or run its bounded fixed-dispatch test."""
+    """Reuse a compatible Q2 price vector or run its fixed-dispatch test."""
     central = CommunityModel(base, "C")
     with central.m:
         central.solve()
@@ -105,7 +105,7 @@ def q2_budget_handoff(base, outside, limit, threads, prices_file):
             try:
                 prices = read_q2_prices(prices_file)
             except (OSError, KeyError, ValueError) as exc:
-                print(f"Q2 prices could not be reused ({exc}). Running the bounded price test.", flush=True)
+                print(f"Q2 prices could not be reused ({exc}). Running the fixed-dispatch price test.", flush=True)
             else:
                 row = metrics(base, net, own, prices, outside)
                 independent = replay([base], [outside], prices)[0]
@@ -119,7 +119,7 @@ def q2_budget_handoff(base, outside, limit, threads, prices_file):
                         prices_sha256=sha256(prices_file.read_bytes()).hexdigest(),
                         max_follower_gap_DKK=follower_gap, budget_residual_DKK=abs(row["surplus_DKK"]),
                     )
-                print("Saved Q2 prices failed the budget or follower check. Running the bounded price test.",
+                print("Saved Q2 prices failed the budget or follower check. Running the fixed-dispatch price test.",
                       flush=True)
 
         pricing = PricingModel(base, bb="eq", reg=1e-3)
@@ -138,7 +138,7 @@ def q2_budget_handoff(base, outside, limit, threads, prices_file):
             return prices, row, {**info, **checks}
 
 
-def run_study(experiment, recorded, folder, quick, q2_prices):
+def run_study(experiment, recorded, folder, quick, q2_prices, *, no_time_limit=False, threads=None):
     """Fit one study and save its prices, scenario outcomes, and solver status."""
     name = EXPERIMENTS[experiment]
     kind = experiment if experiment in ("cvar", "chance") else "expected"
@@ -151,6 +151,10 @@ def run_study(experiment, recorded, folder, quick, q2_prices):
             options["risk_weights"] = [0, 1]
         if kind == "chance":
             options["epsilons"] = [0, 0.5]
+    if no_time_limit:
+        options["time_limit"] = None
+    if threads is not None:
+        options["threads"] = threads
     args = SimpleNamespace(**options)
     use_guides = kind == "chance" and args.tie_guide
     output = folder / name
@@ -167,7 +171,8 @@ def run_study(experiment, recorded, folder, quick, q2_prices):
             if (abs(p.E_min - q.E_min) > TOL or not np.allclose(p.l_lo, q.l_lo, rtol=0, atol=TOL)
                     or not np.allclose(p.l_hi, q.l_hi, rtol=0, atol=TOL)):
                 raise RuntimeError("The one-scenario limit does not reproduce the nominal inputs.")
-        validation = validate(nominal, outside_costs(nominal, args.reference), args.threads)
+        validation = validate(nominal, outside_costs(nominal, args.reference), args.threads,
+                              time_limit=None if no_time_limit else 10)
         print(f"Deterministic limit ({validation['members']} members): "
               f"C, Q2 and Q3 expected, CVaR and chance costs = {validation['Q3_cost_DKK']:.4f} DKK", flush=True)
     if args.quick:
@@ -324,7 +329,7 @@ def run_study(experiment, recorded, folder, quick, q2_prices):
         raise RuntimeError(f"Quick validation did not produce policies: {', '.join(sorted(missing))}")
 
 
-def run(experiment, *, quick=False, q2_prices=None):
+def run(experiment, *, quick=False, q2_prices=None, no_time_limit=False, threads=None):
     """Run the selected studies and generate a comparison from completed outputs."""
     folder = RESULTS / ("quick" if quick else "full")
     if folder.resolve() != folder:
@@ -336,7 +341,8 @@ def run(experiment, *, quick=False, q2_prices=None):
             if experiment == "all" else (experiment,)
         for name in studies:
             print(f"Running Q3 {name}", flush=True)
-            run_study(name, recorded, folder, quick, prices_file)
+            run_study(name, recorded, folder, quick, prices_file,
+                      no_time_limit=no_time_limit, threads=threads)
     if experiment in ("all", "plot"):
         from .plots_q3 import plot_comparison
 

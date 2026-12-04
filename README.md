@@ -344,6 +344,8 @@ Q3 uses the shared `data/` inputs and the member, community and pricing models i
 ```powershell
 python -B .\runq3.py --quick
 python -B .\runq3.py
+python -B .\runq3.py --no-time-limit
+python -B .\runq3.py --threads 8
 ```
 
 The quick run checks the C, Q2 and single-scenario Q3 formulations on the 16-member d1 base case, then fits and replays the three stochastic variants on two members, two training draws and three holdout draws. The deterministic check fixes the prices to C's dual vector and disables settlement for this comparison. The full run includes these five experiments and generates the comparison figure.
@@ -360,11 +362,41 @@ The three soft studies penalize expected budget and participation violations at 
 
 The official generator reads `preference_uncertainty_params.json` and uses seeds 467501 and 467502. The recorded ten training and 100 common holdout draws, their indices and the study settings are in [q3_scenarios.json](data/q3_scenarios.json). Full runs check that the generator reproduces the recorded draws. The profile exponents change each member's daily minimum and hourly bounds. The disutility slopes stay fixed.
 
-**Q2 can be run separately.** Q3 uses compatible budget-balanced prices from `results/q2_base_d1/prices.csv` when available. To point Q3 at an existing result in another folder, use `python runq3.py --q2-prices 'path\to\prices.csv'`. Q3 checks the saved vector against the current C dispatch and independent member responses. Without compatible prices, Q3 runs one bounded Q2 price test internally. The Q2 base and sensitivity sweeps are optional for Q3.
+**Q2 can be run separately.** Q3 uses compatible budget-balanced prices from `results/q2_base_d1/prices.csv` when available. To point Q3 at an existing result in another folder, use `python runq3.py --q2-prices 'path\to\prices.csv'`. Q3 checks the saved vector against the current C dispatch and independent member responses. Without compatible prices, Q3 runs one fixed-dispatch Q2 price test internally. The Q2 base and sensitivity sweeps are optional for Q3.
 
 Results go under `results/q3_d1/quick/` or `results/q3_d1/full/`. Each study saves `scenarios.json` with settings, seeds, draws and completion status, `summary.csv` with costs, breaches, residuals and solver diagnostics, `prices.csv` with the available prices, and `scenario_results.csv` with fitted, independently replayed training, and holdout outcomes. The chance study also records available guides in `tie_schedules.csv`. Use `python runq3.py --experiment plot` to regenerate `q3_holdout.pdf` from the completed soft studies. Add `--quick` to plot the validation results.
 
-The full studies use an 18-second limit per main pricing solve. Model building, warm starts and independent replays take additional time. Check the incumbent and gap in `summary.csv` before comparing optima. A time limit without an incumbent leaves feasibility unresolved. The fitted chance rate applies to the training dispatch, and the independent replays measure the realized breach rate.
+By default, full studies read a per-fit time limit from `data/q3_scenarios.json`, and quick studies use 3 seconds. Use `--no-time-limit` to disable the solver time limits for the main solves, warm starts, deterministic validation and the Q2 price test. Gurobi can still stop when the configured 0.1% relative MIP gap is reached. Model building and independent replays take additional time. Check the incumbent and gap in `summary.csv` before comparing optima. A time limit without an incumbent leaves feasibility unresolved. The fitted chance rate applies to the training dispatch, and the independent replays measure the realized breach rate.
+
+Q3 pricing solves use two Gurobi threads by default. Use `--threads` to override that count for the main solves, warm starts, deterministic validation and the Q2 price test. You can combine it with `--no-time-limit`.
+
+##### Full run with a ten-hour budget on Windows
+
+Run these commands from the repository root, which contains `runq3.py`, `run_q3_full.ps1` and `src/experiments_q3.py`. Use a valid Gurobi licence for the 16-member models. To recreate the Python virtual environment with the validated Gurobi version, use Python 3.13 and the project dependencies.
+
+```powershell
+python -m venv .venv
+& '.\.venv\Scripts\python.exe' -m pip install -r requirements.txt 'gurobipy==13.0.1'
+& '.\.venv\Scripts\python.exe' -B .\runq3.py
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run_q3_full.ps1 -CheckEnvironment
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\run_q3_full.ps1
+```
+
+Use `.\run_q3_full.ps1` directly if your shell permits local scripts. The example uses a process-scoped policy for the new PowerShell session.
+
+The launcher first looks for the repository's `.venv`, then an active `46750-a2` Conda environment, then the existing course environment two directories above the repository at `Question 3\.venv`. To select a different installation explicitly, pass `-PythonExe 'C:\path with spaces\python.exe'`. The preflight checks dependencies and Gurobi 13.0.1 without checking out a licence or starting a model. A valid licence must be available to the child process for an actual run.
+
+For the budgeted run, the launcher overrides each study's configured time limit in memory and requests eight Gurobi threads. The 2,520-second limit applies to each main fit MILP and to the Q2 fixed-dispatch price test if the expected study needs it. Each limited fixed-price warm-start or strict-price repair trial has a cap of at most 5 seconds. The nominal equivalence check uses separate 10-second limits for its fixed-dispatch price tests. Benchmark and replay LPs use their own settings. The ten-hour wall-clock budget covers the entire Python process, including setup, fits, replays and plotting. The launcher stops the process tree at that limit and returns exit code 124.
+
+Each launch allocates a new `results/q3_10h_YYYYMMDD_HHMMSS/full/` directory. The parent of `full` holds `launcher_status.json`, `stdout.log` and `stderr.log`. The status file records the overall exit and timeout, configured budgets, Python and package versions, scenario seeds, configuration hash and Git state when available. It records requested threads and configured limits. For actual per-fit runtimes, statuses and gaps, read each `summary.csv`. A study's `scenarios.json` records `complete: true` when its pipeline finishes and lists policies for which the solver returned no incumbent. A handled time limit may leave an experiment complete with feasible incumbents and nonzero gaps, or complete without an incumbent. An overall timeout can leave unfinished or partly written studies.
+
+After placing the separately delivered `Q3_Final_Report/` folder in the repository root and restoring the saved results, regenerate the report figures without starting an optimization run.
+
+```powershell
+python -B Q3_Final_Report/postprocessing/generate_report_figures.py --run-dir results/q3_10h_20261204_034548/full
+```
+
+Run the command from the repository root with the documented plotting dependencies. For another completed run, substitute its `full` directory. The ignore rules cover local environments, caches and generated results. Preserve the exact input and output snapshot used in the report. The 4 December 2026 `full` snapshot has 22 files totalling approximately 2.21 MB, so it can be added explicitly with `git add -f -- results/q3_10h_20261204_034548/full` if the group wants the data in Git. For larger snapshots, attach a versioned archive and record its SHA-256 checksum. Keep licences, credentials, local environments and private logs out of the submission.
 
 ### 6.3 Solver notes
 

@@ -277,7 +277,7 @@ class StochasticPricing:
                             variables[binary.index].LB = variables[binary.index].UB = int(bounds[key])
 
             trial.Params.Threads = threads
-            trial.Params.TimeLimit = time_limit
+            trial.Params.TimeLimit = GRB.INFINITY if time_limit is None else time_limit
             trial.optimize()
             if trial.SolCount:
                 return np.asarray(trial.getAttr("X")), trial.ObjVal
@@ -287,17 +287,18 @@ class StochasticPricing:
         """Solve the MILP and return the best available policy with solver diagnostics."""
         start = perf_counter()
         warm = None
+        start_time_limit = None if time_limit is None else min(5, time_limit)
         for price in prices:
-            candidate = self.fixed_start(np.clip(price, *PRICE_BOUNDS), min(5, time_limit), threads)
+            candidate = self.fixed_start(np.clip(price, *PRICE_BOUNDS), start_time_limit, threads)
             if candidate is not None and (warm is None or candidate[1] < warm[1]):
                 warm = candidate
         if self.strict and previous is not None:
-            candidate = self.fixed_start(np.clip(previous, *PRICE_BOUNDS), min(5, time_limit), threads, repair=True)
+            candidate = self.fixed_start(np.clip(previous, *PRICE_BOUNDS), start_time_limit, threads, repair=True)
             if candidate is not None and (warm is None or candidate[1] < warm[1]):
                 warm = candidate
         if warm is not None:
             self.model.setAttr("Start", self.model.getVars(), warm[0].tolist())
-        self.model.Params.TimeLimit = time_limit
+        self.model.Params.TimeLimit = GRB.INFINITY if time_limit is None else time_limit
         self.model.Params.Threads = threads
         self.model.Params.MIPGap = mip_gap
         if self.strict and warm is None:
@@ -489,7 +490,7 @@ def fit_guides(cases, outside, epsilons, soft):
     return guides
 
 
-def validate(base, outside, threads):
+def validate(base, outside, threads, *, time_limit=10):
     """Check all three formulations in the one-scenario limit at C's dual prices."""
     central = CommunityModel(base, "C").solve()
     with central.m:
@@ -501,7 +502,7 @@ def validate(base, outside, threads):
         q2 = PricingModel(base, fix_x=x)
         with q2.m:
             q2.m.Params.Threads = threads
-            q2.fix_dispatch(central.dispatch()).solve(time_limit=10)
+            q2.fix_dispatch(central.dispatch()).solve(time_limit=time_limit)
             if not q2.feasible or not np.isclose(q2.obj, central_cost, rtol=0, atol=1e-4):
                 raise RuntimeError(f"Q2 fixed-dispatch validation returned {q2.status}")
             q2_cost = q2.obj
@@ -513,7 +514,7 @@ def validate(base, outside, threads):
             [base], [outside], settlement=False, risk_weight=risk_weight, epsilon=epsilon,
         )
         with q3.model:
-            result = q3.fixed_start(x, 10, threads)
+            result = q3.fixed_start(x, time_limit, threads)
             # For a single day, CVaR equals that day's cost. C's d1 dispatch meets the cap.
             target = q2_cost * (1 + risk_weight)
             if result is None or not np.isclose(target, result[1], rtol=0, atol=1e-4):

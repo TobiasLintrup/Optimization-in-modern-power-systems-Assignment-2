@@ -8853,7 +8853,7 @@
       "test_count": 100,
       "reference": "best",
       "soft": true,
-      "time_limit": 18.0,
+      "time_limit": 450.0,
       "mip_gap": 0.001,
       "threads": 2,
       "confidence": 0.95
