@@ -396,7 +396,7 @@ After placing the separately delivered `Q3_Final_Report/` folder in the reposito
 python -B Q3_Final_Report/postprocessing/generate_report_figures.py --run-dir results/q3_10h_20261204_034548/full
 ```
 
-Run the command from the repository root with the documented plotting dependencies. For another completed run, substitute its `full` directory. The ignore rules cover local environments, caches and generated results. Preserve the exact input and output snapshot used in the report. The 4 December 2026 `full` snapshot has 22 files totalling approximately 2.21 MB, so it can be added explicitly with `git add -f -- results/q3_10h_20261204_034548/full` if the group wants the data in Git. For larger snapshots, attach a versioned archive and record its SHA-256 checksum. Keep licences, credentials, local environments and private logs out of the submission.
+Run the command from the repository root with the documented plotting dependencies. For another completed run, substitute its `full` directory. The ignore rules cover local environments and caches; `results/` is tracked, as for Q1 and Q2. Preserve the exact input and output snapshot used in the report. The 4 December 2026 `full` snapshot has 22 files totalling approximately 2.21 MB and can be committed with `git add -- results/q3_10h_20261204_034548/full`. For larger snapshots, attach a versioned archive and record its SHA-256 checksum. Keep licences, credentials, local environments and private logs out of the submission.
 
 ### 6.3 Solver notes
 
