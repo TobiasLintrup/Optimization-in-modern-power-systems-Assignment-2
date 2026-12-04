@@ -193,7 +193,7 @@ def cell_status(row, prefix, value_col, hard=True):
     return value, ("†" if status == "time_limit" else ""), "value"
 
 
-def heatmap(ax, df, getter, cmap, vmax, fmt, title, extra=None):
+def heatmap(ax, df, getter, cmap, vmax, fmt, title, extra=None, font_scale=1.0):
     fs = sorted(df["f"].unique())
     betas = sorted(df["beta"].unique())
     grid = np.full((len(fs), len(betas)), np.nan)
@@ -214,15 +214,16 @@ def heatmap(ax, df, getter, cmap, vmax, fmt, title, extra=None):
             else:
                 ax.add_patch(plt.Rectangle((j - .5, i - .5), 1, 1, fc="white", ec=GREY, lw=0.6, hatch="////"))
                 text = "no solution\nfound"
-            ax.text(j, i, text, ha="center", va="center", fontsize=7.5 if kind != "value" else 8.5, color=color,
+            ax.text(j, i, text, ha="center", va="center",
+                    fontsize=(7.5 if kind != "value" else 8.5) * font_scale, color=color,
                     bbox=dict(fc="white", ec="none", pad=0.8, alpha=0.8) if kind == "unknown" else None)
     im = ax.imshow(np.ma.masked_invalid(grid), origin="lower", cmap=cmap, norm=Normalize(0, vmax), aspect="auto")
     ax.set_xticks(range(len(betas)))
-    ax.set_xticklabels([f"{b:g}" for b in betas])
+    ax.set_xticklabels([f"{b:g}" for b in betas], fontsize=9 * font_scale)
     ax.set_yticks(range(len(fs)))
-    ax.set_yticklabels([f"{f:g}" for f in fs])
-    ax.set_xlabel(r"Tariff discount $\beta$")
-    ax.set_title(title)
+    ax.set_yticklabels([f"{f:g}" for f in fs], fontsize=9 * font_scale)
+    ax.set_xlabel(r"Tariff discount $\beta$", fontsize=9 * font_scale)
+    ax.set_title(title, fontsize=10 * font_scale)
     ax.grid(False, which="major")
     ax.set_xticks(np.arange(-.5, len(betas), 1), minor=True)
     ax.set_yticks(np.arange(-.5, len(fs), 1), minor=True)
@@ -269,13 +270,16 @@ def fig_violation(df):
             return (max(row[f"min_IR_violation_{b}"], 0.0),
                     "†" if row[f"softIR_{b}_milp_status"] == "time_limit" else "", "value")
         im = heatmap(ax, df, getter, cmap, vmax, lambda v: f"{v:.1f}", title,
-                     extra=lambda row, b=b: f"\n({int(row[f'n_blocking_{b}'])} blocking)")
-        fig.colorbar(im, ax=ax, shrink=0.85, pad=0.02)
-    axes[0].set_ylabel("Cap factor $f$")
-    fig.suptitle("When a uniform price cannot satisfy IR: how much violation remains, and how many members block", y=1.02, fontsize=10)
+                     extra=lambda row, b=b: f"\n({int(row[f'n_blocking_{b}'])} blocking)",
+                     font_scale=0.8)
+        cbar = fig.colorbar(im, ax=ax, shrink=0.85, pad=0.02)
+        cbar.ax.tick_params(labelsize=7.5)
+    axes[0].set_ylabel("Cap factor $f$", fontsize=8)
+    fig.suptitle("When a uniform price cannot satisfy IR: how much violation remains, and how many members block",
+                 y=1.02, fontsize=9)
     fig.text(0.01, -0.06,
              "Budget balance imposed, IR soft (violation minimised). † MILP stopped at its time limit: the violation is an upper bound on the minimum.",
-             fontsize=8, color=GREY)
+             fontsize=7.5, color=GREY)
     save(fig, "q2_fig5_sweep_ir_violation")
 
 
