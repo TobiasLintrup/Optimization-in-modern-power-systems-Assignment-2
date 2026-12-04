@@ -1,6 +1,6 @@
 """Q1 figures, drawn from the CSV files written by runq1.py (no model is solved here).
 
-    python plots_q1.py
+    python plotsq1.py
 
 Saves to results/q1_figures/ (PNG and PDF(commented out)):
   q1_fig1_hourly_base      base case hour by hour: import against the cap (R, sum I, C), and C's
@@ -85,6 +85,9 @@ def fig_hourly(community) -> None:
     ax_p.set_xticks(range(0, 24, 2))
     ax_p.legend(frameon=False, fontsize=8, loc="upper left")
     fig.tight_layout()
+    print("Hours with the cap binding in C:", int(binding.sum()))
+    print(f"Highest internal price: {hourly['lambda'].max():.2f} DKK/kWh "
+          f"at hour {int(hourly['lambda'].idxmax())}")
     save(fig, "q1_fig1_hourly_base")
 
 

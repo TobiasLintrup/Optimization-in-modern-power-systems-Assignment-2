@@ -12,7 +12,7 @@ RESULTS = ROOT / "results"
 
 # Contract grid of the sensitivity study. The base contract (beta = 0.75, f = 1.3) must be on it.
 BETAS = (0.25, 0.5, 0.75, 1.0)
-CAP_FACTORS = (1.05, 1.1, 1.2, 1.3, 1.5, 1.75, 2.0, 2.5, 3.0)
+CAP_FACTORS = (0.78, 1.05, 1.1, 1.2, 1.3, 1.5, 1.75, 2.0, 2.5, 3.0, 3.9)
 
 
 if __name__ == "__main__":
