@@ -1,0 +1,10 @@
+check,value,reference,pass
+R cost matches the contract data,398.24169418282554,398.24,True
+R import matches the contract data,173.38637119113574,173.4,True
+C limit case matches R,398.2416941828257,398.24169418282554,True
+C costs no more than I,372.1624344736843,480.66941126494686,True
+rent returned = surplus,163.76629500000007,163.76629500000007,True
+sum of gains vs R under B = R - C,26.07925970914144,26.07925970914124,True
+grid point at base contract = base case (R),398.24169418282554,398.24169418282554,True
+grid point at base contract = base case (I),480.66941126494686,480.66941126494686,True
+grid point at base contract = base case (C),372.1624344736843,372.1624344736843,True

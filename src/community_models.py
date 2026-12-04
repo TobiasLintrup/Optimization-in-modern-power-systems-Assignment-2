@@ -293,6 +293,14 @@ class CommunityModel:
         }
         return result
 
+    # Return the cap penalty actually paid to the DSO (0 in R and in the limit case).
+    # In I it is paid on each member's own exceedance of its individual cap, so it can be
+    # positive even when the aggregated import stays below the community cap.
+    def penalty_paid(self) -> float:
+        if self.mode == "C":
+            return self.ev(self.grid["penalty"])
+        return sum(self.ev(v["penalty"]) for v in self.mem.values())
+
     # Report the main results for this model.
     def summary(self) -> dict:
         hourly = self.hourly()
@@ -305,6 +313,7 @@ class CommunityModel:
             "exceedance_kWh": hourly["exceedance"].sum(),
             "hours_above_cap": int((hourly["exceedance"] > 1e-6).sum()),
             "own_cost_DKK": sum(self.ev(v["own_cost"]) for v in self.mem.values()),
+            "penalty_DKK": self.penalty_paid(),
         }
         if self.mode == "C" and not self.limit_case:
             manager_cost = sum(self.ev(self.grid[name]) for name in ("energy", "tariff", "penalty"))

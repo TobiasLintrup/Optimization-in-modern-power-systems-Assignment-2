@@ -1,0 +1,6 @@
+check,value,reference,pass
+DP cost at lambda(C) = C cost,372.16243447368413,372.1624344736843,True
+largest best-response cost gap,1.7834622667578515e-12,0.0,True
+strong-duality residual,1.7834622667578515e-12,0.0,True
+complementarity residual,1.3571366253017918e-14,0.0,True
+duals at the big-M bound,0.0,0.0,True

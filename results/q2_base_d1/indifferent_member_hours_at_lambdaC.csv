@@ -1,0 +1,197 @@
+member,archetype,hour,indifferent_between
+C1,L1,0,load: reference to upper bound
+C1,L1,1,load: reference to upper bound
+C1,L1,2,load: reference to upper bound
+C1,L1,3,load: reference to upper bound
+C1,L1,4,load: reference to upper bound
+C1,L1,5,load: reference to upper bound
+C1,L1,6,load: reference to upper bound
+C1,L1,7,load: reference to upper bound
+C1,L1,8,load: reference to lower bound
+C1,L1,23,load: reference to upper bound
+C1_PV,L1+PV,0,load: reference to upper bound
+C1_PV,L1+PV,1,load: reference to upper bound
+C1_PV,L1+PV,2,load: reference to upper bound
+C1_PV,L1+PV,3,load: reference to upper bound
+C1_PV,L1+PV,4,load: reference to upper bound
+C1_PV,L1+PV,5,load: reference to upper bound
+C1_PV,L1+PV,5,PV: use or curtail
+C1_PV,L1+PV,6,load: reference to upper bound
+C1_PV,L1+PV,6,PV: use or curtail
+C1_PV,L1+PV,7,load: reference to upper bound
+C1_PV,L1+PV,7,PV: use or curtail
+C1_PV,L1+PV,8,load: reference to lower bound
+C1_PV,L1+PV,23,load: reference to upper bound
+C1_B,L1+BAT,0,load: reference to upper bound
+C1_B,L1+BAT,1,load: reference to upper bound
+C1_B,L1+BAT,2,load: reference to upper bound
+C1_B,L1+BAT,3,load: reference to upper bound
+C1_B,L1+BAT,4,load: reference to upper bound
+C1_B,L1+BAT,5,load: reference to upper bound
+C1_B,L1+BAT,6,load: reference to upper bound
+C1_B,L1+BAT,7,load: reference to upper bound
+C1_B,L1+BAT,8,load: reference to lower bound
+C1_B,L1+BAT,23,load: reference to upper bound
+C1_PVB,L1+PV+BAT,0,load: reference to upper bound
+C1_PVB,L1+PV+BAT,1,load: reference to upper bound
+C1_PVB,L1+PV+BAT,2,load: reference to upper bound
+C1_PVB,L1+PV+BAT,3,load: reference to upper bound
+C1_PVB,L1+PV+BAT,4,load: reference to upper bound
+C1_PVB,L1+PV+BAT,5,load: reference to upper bound
+C1_PVB,L1+PV+BAT,5,PV: use or curtail
+C1_PVB,L1+PV+BAT,6,load: reference to upper bound
+C1_PVB,L1+PV+BAT,6,PV: use or curtail
+C1_PVB,L1+PV+BAT,7,load: reference to upper bound
+C1_PVB,L1+PV+BAT,7,PV: use or curtail
+C1_PVB,L1+PV+BAT,8,load: reference to lower bound
+C1_PVB,L1+PV+BAT,23,load: reference to upper bound
+C2,L2,0,load: reference to upper bound
+C2,L2,1,load: reference to upper bound
+C2,L2,2,load: reference to upper bound
+C2,L2,3,load: reference to upper bound
+C2,L2,4,load: reference to upper bound
+C2,L2,5,load: reference to upper bound
+C2,L2,6,load: reference to upper bound
+C2,L2,7,load: reference to upper bound
+C2,L2,14,load: reference to lower bound
+C2,L2,23,load: reference to upper bound
+C2_PV,L2+PV,0,load: reference to upper bound
+C2_PV,L2+PV,1,load: reference to upper bound
+C2_PV,L2+PV,2,load: reference to upper bound
+C2_PV,L2+PV,3,load: reference to upper bound
+C2_PV,L2+PV,4,load: reference to upper bound
+C2_PV,L2+PV,5,load: reference to upper bound
+C2_PV,L2+PV,5,PV: use or curtail
+C2_PV,L2+PV,6,load: reference to upper bound
+C2_PV,L2+PV,6,PV: use or curtail
+C2_PV,L2+PV,7,load: reference to upper bound
+C2_PV,L2+PV,7,PV: use or curtail
+C2_PV,L2+PV,14,load: reference to lower bound
+C2_PV,L2+PV,23,load: reference to upper bound
+C2_B,L2+BAT,0,load: reference to upper bound
+C2_B,L2+BAT,1,load: reference to upper bound
+C2_B,L2+BAT,2,load: reference to upper bound
+C2_B,L2+BAT,3,load: reference to upper bound
+C2_B,L2+BAT,4,load: reference to upper bound
+C2_B,L2+BAT,5,load: reference to upper bound
+C2_B,L2+BAT,6,load: reference to upper bound
+C2_B,L2+BAT,7,load: reference to upper bound
+C2_B,L2+BAT,14,load: reference to lower bound
+C2_B,L2+BAT,23,load: reference to upper bound
+C2_PVB,L2+PV+BAT,0,load: reference to upper bound
+C2_PVB,L2+PV+BAT,1,load: reference to upper bound
+C2_PVB,L2+PV+BAT,2,load: reference to upper bound
+C2_PVB,L2+PV+BAT,3,load: reference to upper bound
+C2_PVB,L2+PV+BAT,4,load: reference to upper bound
+C2_PVB,L2+PV+BAT,5,load: reference to upper bound
+C2_PVB,L2+PV+BAT,5,PV: use or curtail
+C2_PVB,L2+PV+BAT,6,load: reference to upper bound
+C2_PVB,L2+PV+BAT,6,PV: use or curtail
+C2_PVB,L2+PV+BAT,7,load: reference to upper bound
+C2_PVB,L2+PV+BAT,7,PV: use or curtail
+C2_PVB,L2+PV+BAT,14,load: reference to lower bound
+C2_PVB,L2+PV+BAT,23,load: reference to upper bound
+C3,L3,0,load: reference to upper bound
+C3,L3,1,load: reference to upper bound
+C3,L3,2,load: reference to upper bound
+C3,L3,3,load: reference to upper bound
+C3,L3,4,load: reference to upper bound
+C3,L3,5,load: reference to upper bound
+C3,L3,6,load: reference to upper bound
+C3,L3,7,load: reference to upper bound
+C3,L3,9,load: reference to lower bound
+C3,L3,10,load: reference to lower bound
+C3,L3,12,load: reference to lower bound
+C3,L3,13,load: reference to lower bound
+C3,L3,23,load: reference to upper bound
+C3_PV,L3+PV,0,load: reference to upper bound
+C3_PV,L3+PV,1,load: reference to upper bound
+C3_PV,L3+PV,2,load: reference to upper bound
+C3_PV,L3+PV,3,load: reference to upper bound
+C3_PV,L3+PV,4,load: reference to upper bound
+C3_PV,L3+PV,5,load: reference to upper bound
+C3_PV,L3+PV,5,PV: use or curtail
+C3_PV,L3+PV,6,load: reference to upper bound
+C3_PV,L3+PV,6,PV: use or curtail
+C3_PV,L3+PV,7,load: reference to upper bound
+C3_PV,L3+PV,7,PV: use or curtail
+C3_PV,L3+PV,9,load: reference to lower bound
+C3_PV,L3+PV,10,load: reference to lower bound
+C3_PV,L3+PV,12,load: reference to lower bound
+C3_PV,L3+PV,13,load: reference to lower bound
+C3_PV,L3+PV,23,load: reference to upper bound
+C3_B,L3+BAT,0,load: reference to upper bound
+C3_B,L3+BAT,1,load: reference to upper bound
+C3_B,L3+BAT,2,load: reference to upper bound
+C3_B,L3+BAT,3,load: reference to upper bound
+C3_B,L3+BAT,4,load: reference to upper bound
+C3_B,L3+BAT,5,load: reference to upper bound
+C3_B,L3+BAT,6,load: reference to upper bound
+C3_B,L3+BAT,7,load: reference to upper bound
+C3_B,L3+BAT,9,load: reference to lower bound
+C3_B,L3+BAT,10,load: reference to lower bound
+C3_B,L3+BAT,12,load: reference to lower bound
+C3_B,L3+BAT,13,load: reference to lower bound
+C3_B,L3+BAT,23,load: reference to upper bound
+C3_PVB,L3+PV+BAT,0,load: reference to upper bound
+C3_PVB,L3+PV+BAT,1,load: reference to upper bound
+C3_PVB,L3+PV+BAT,2,load: reference to upper bound
+C3_PVB,L3+PV+BAT,3,load: reference to upper bound
+C3_PVB,L3+PV+BAT,4,load: reference to upper bound
+C3_PVB,L3+PV+BAT,5,load: reference to upper bound
+C3_PVB,L3+PV+BAT,5,PV: use or curtail
+C3_PVB,L3+PV+BAT,6,load: reference to upper bound
+C3_PVB,L3+PV+BAT,6,PV: use or curtail
+C3_PVB,L3+PV+BAT,7,load: reference to upper bound
+C3_PVB,L3+PV+BAT,7,PV: use or curtail
+C3_PVB,L3+PV+BAT,9,load: reference to lower bound
+C3_PVB,L3+PV+BAT,10,load: reference to lower bound
+C3_PVB,L3+PV+BAT,12,load: reference to lower bound
+C3_PVB,L3+PV+BAT,13,load: reference to lower bound
+C3_PVB,L3+PV+BAT,23,load: reference to upper bound
+C4,L4,0,load: reference to upper bound
+C4,L4,1,load: reference to upper bound
+C4,L4,2,load: reference to upper bound
+C4,L4,3,load: reference to upper bound
+C4,L4,4,load: reference to upper bound
+C4,L4,5,load: reference to upper bound
+C4,L4,6,load: reference to upper bound
+C4,L4,7,load: reference to upper bound
+C4,L4,11,load: reference to lower bound
+C4,L4,23,load: reference to upper bound
+C4_PV,L4+PV,0,load: reference to upper bound
+C4_PV,L4+PV,1,load: reference to upper bound
+C4_PV,L4+PV,2,load: reference to upper bound
+C4_PV,L4+PV,3,load: reference to upper bound
+C4_PV,L4+PV,4,load: reference to upper bound
+C4_PV,L4+PV,5,load: reference to upper bound
+C4_PV,L4+PV,5,PV: use or curtail
+C4_PV,L4+PV,6,load: reference to upper bound
+C4_PV,L4+PV,6,PV: use or curtail
+C4_PV,L4+PV,7,load: reference to upper bound
+C4_PV,L4+PV,7,PV: use or curtail
+C4_PV,L4+PV,11,load: reference to lower bound
+C4_PV,L4+PV,23,load: reference to upper bound
+C4_B,L4+BAT,0,load: reference to upper bound
+C4_B,L4+BAT,1,load: reference to upper bound
+C4_B,L4+BAT,2,load: reference to upper bound
+C4_B,L4+BAT,3,load: reference to upper bound
+C4_B,L4+BAT,4,load: reference to upper bound
+C4_B,L4+BAT,5,load: reference to upper bound
+C4_B,L4+BAT,6,load: reference to upper bound
+C4_B,L4+BAT,7,load: reference to upper bound
+C4_B,L4+BAT,11,load: reference to lower bound
+C4_B,L4+BAT,23,load: reference to upper bound
+C4_PVB,L4+PV+BAT,0,load: reference to upper bound
+C4_PVB,L4+PV+BAT,1,load: reference to upper bound
+C4_PVB,L4+PV+BAT,2,load: reference to upper bound
+C4_PVB,L4+PV+BAT,3,load: reference to upper bound
+C4_PVB,L4+PV+BAT,4,load: reference to upper bound
+C4_PVB,L4+PV+BAT,5,load: reference to upper bound
+C4_PVB,L4+PV+BAT,5,PV: use or curtail
+C4_PVB,L4+PV+BAT,6,load: reference to upper bound
+C4_PVB,L4+PV+BAT,6,PV: use or curtail
+C4_PVB,L4+PV+BAT,7,load: reference to upper bound
+C4_PVB,L4+PV+BAT,7,PV: use or curtail
+C4_PVB,L4+PV+BAT,11,load: reference to lower bound
+C4_PVB,L4+PV+BAT,23,load: reference to upper bound
